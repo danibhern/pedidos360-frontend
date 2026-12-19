@@ -1,5 +1,12 @@
 # Pedidos360 · Frontend
 
+![React](https://img.shields.io/badge/React-19-61DAFB?style=flat&logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?style=flat&logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-8-646CFF?style=flat&logo=vite&logoColor=white)
+![MSAL](https://img.shields.io/badge/MSAL-5-0078D4?style=flat&logo=microsoft&logoColor=white)
+![AWS](https://img.shields.io/badge/AWS_API_Gateway-HTTP_API-FF9900?style=flat&logo=amazonaws&logoColor=white)
+![License](https://img.shields.io/badge/license-MIT-green?style=flat)
+
 Plataforma de gestión de productos electrónicos (**DSY1107 · Desarrollo Cloud
 Native I**). SPA en **React + Vite + TypeScript** que se autentica contra
 **Microsoft Entra ID** con **MSAL** y consume una API protegida en
@@ -10,6 +17,50 @@ La guía práctica que acompaña al proyecto está en
 navegador; [`docs/index.html`](./docs/index.html) solo redirige a ella). Este
 README describe **qué hace la aplicación** y **cómo encaja cada pieza con los
 conceptos de la guía** (tenant, IDaaS, JWT, OAuth2, scopes, roles, guards).
+
+---
+
+## 🏗️ Arquitectura del ecosistema Pedidos360
+
+Este repositorio es la capa de presentación de **Pedidos360**, un ecosistema
+de gestión de pedidos en la nube. Forma parte de un conjunto de
+repositorios complementarios:
+
+| Repositorio | Rol en el ecosistema |
+|---|---|
+| **[pedidos360-frontend](https://github.com/danibhern/pedidos360-frontend)** | 🖥️ **Este repo** — SPA React que consume la API |
+| **[pedidos360-api](https://github.com/danibhern/pedidos360-api)** | ⚙️ Backend — API REST protegida (Lambda + DynamoDB) |
+| **[pedidos360-kafka](https://github.com/danibhern/pedidos360-kafka)** | 📨 Mensajería — Productor/Consumidor Kafka para eventos asíncronos |
+| **[pedidos360-entra-id-starter](https://github.com/danibhern/pedidos360-entra-id-starter)** | 🚀 Starter kit con MSAL + API Gateway (archivado) |
+
+### Flujo de autenticación y datos
+
+```
+┌──────────────────┐     JWT (OAuth2)     ┌─────────────────────┐
+│  Usuario /       │ ───────────────────▶ │  Microsoft Entra ID  │
+│  Navegador       │ ◀─────────────────── │  (MSAL Browser)      │
+└────────┬─────────┘   Redirect + tokens  └─────────────────────┘
+         │ Authorization: Bearer <JWT>
+         ▼
+┌──────────────────┐     Invoke (AWS)     ┌─────────────────────┐
+│  Este Frontend   │ ───────────────────▶ │  AWS API Gateway    │
+│  (React + Vite)  │ ◀─────────────────── │  → Lambda (Node.js) │
+└──────────────────┘      JSON            │  → DynamoDB         │
+                                          └─────────────────────┘
+                                                    │
+                                                    ▼
+                                          ┌─────────────────────┐
+                                          │  Kafka (eventos     │
+                                          │  asíncronos)        │
+                                          └─────────────────────┘
+```
+
+- **El frontend** nunca habla directo con DynamoDB: toda la lógica de negocio
+  vive en los Lambda del repositorio [`pedidos360-api`](https://github.com/danibhern/pedidos360-api).
+- **Entra ID** emite los JWT que el backend valida; el frontend usa
+  `decodeJwt()` solo para mostrar el perfil del usuario, no para autorizar.
+- **Kafka** (`pedidos360-kafka`) desacopla efectos secundarios (boletas,
+  notificaciones, preparación en bodega) del ciclo síncrono de la API.
 
 ---
 

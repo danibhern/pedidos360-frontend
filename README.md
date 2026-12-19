@@ -31,7 +31,7 @@ repositorios complementarios:
 | **[pedidos360-frontend](https://github.com/danibhern/pedidos360-frontend)** | 🖥️ **Este repo** — SPA React que consume la API |
 | **[pedidos360-api](https://github.com/danibhern/pedidos360-api)** | ⚙️ Backend — API REST protegida (Lambda + DynamoDB) |
 | **[pedidos360-kafka](https://github.com/danibhern/pedidos360-kafka)** | 📨 Mensajería — Productor/Consumidor Kafka para eventos asíncronos |
-| **[pedidos360-entra-id-starter](https://github.com/danibhern/pedidos360-entra-id-starter)** | 🚀 Starter kit con MSAL + API Gateway (archivado) |
+| `pedidos360-entra-id-starter` | 🚀 Plantilla interna privada con MSAL + API Gateway (uso interno, no pública) |
 
 ### Flujo de autenticación y datos
 
